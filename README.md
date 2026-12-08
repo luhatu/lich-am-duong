@@ -21,6 +21,17 @@ Chạm tiêu đề: chọn nhanh ngày/tháng/năm. Vuốt ngang: đổi tháng/
 ## Thêm sự kiện trên điện thoại
 Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm *Xuất CSV để sao lưu* để giữ bản dự phòng.
 
+## Quy ước màu
+| Dấu hiệu | Ý nghĩa |
+|---|---|
+| Số đỏ | Chủ nhật |
+| Nền vàng | Ngày lễ (`nghi=1`) |
+| Nền xanh dương | Mùng 1, Rằm |
+| Nửa vàng, nửa xanh | Ngày lễ trùng Mùng 1 hoặc Rằm |
+| Vòng tròn xanh lá | Hôm nay |
+| Khung xanh lá | Ngày đang chọn |
+| Chấm xám | Có sự kiện khác |
+
 ## Cấu trúc events.csv
 `lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu`
 
@@ -34,7 +45,7 @@ Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm
 | den_nam | chỉ áp dụng đến hết năm này (không bắt buộc) |
 | ten | tên hiển thị |
 | nhom | `le`, `truyen_thong`, `ky_niem`, `truong_hoc`, `gio`, `sinh_nhat`, `khac` |
-| nghi | `1` = ngày nghỉ (số đỏ) |
+| nghi | `1` = ngày lễ, ngày nghỉ (nền vàng) |
 | ghi_chu | không bắt buộc |
 
 Ngày âm không lặp lại trong tháng nhuận. Giỗ ngày 30 vào tháng thiếu được tính ngày 29.
