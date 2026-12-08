@@ -18,8 +18,8 @@ button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 button:focus-visible,.wheel:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .app{max-width:460px;margin:auto}
 header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
-header button{min-width:44px;padding:6px 8px}
-#title{flex:1;font-weight:700;font-size:18px;white-space:nowrap}
+header button{flex:none;min-width:40px;padding:6px}
+header #title{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:17px;padding:6px 2px}
 main{padding:0 8px calc(84px + env(safe-area-inset-bottom));min-height:80vh;touch-action:pan-y}
 nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
 nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
@@ -73,6 +73,39 @@ dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(4
 #filters input{width:20px;height:20px}
 .full{width:100%;margin-top:8px}
 [hidden]{display:none!important}
+/* Ngày và Tuần: vừa khít một màn hình */
+body:not([data-view=month]) .app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+body:not([data-view=month]) main{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.row{flex:1 0 50px;min-height:0;margin:0 0 4px;padding:2px 8px;gap:8px;overflow:hidden}
+.row:last-child{margin:0}
+.date{display:grid;grid-template-columns:22px 30px;column-gap:4px;width:56px;align-items:center;justify-items:center;line-height:1.1}
+.date small{font-size:12px}.date .s{font-size:20px;line-height:26px;min-width:26px}.date .l{grid-column:1/-1}
+.row .body{display:flex;flex-direction:column;gap:2px}
+.row .body .l{line-height:13px}
+.row .ev{margin:0;padding:0 6px;font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day{flex:1 0 auto;display:flex;flex-direction:column}
+.day section{padding:8px 10px}
+.day .bot{flex:1;display:flex;flex-direction:column;justify-content:center}
+.day .mut{font-size:12px}
+.day .ev{margin-top:4px;padding:2px 8px}
+.big{font-size:clamp(52px,11vh,104px);line-height:1.05}
+.lbig{font-size:clamp(34px,6.5vh,60px);line-height:1.1}
+.bot h2{margin:8px 0 4px;font-size:14px}
+.hours{grid-template-columns:repeat(3,1fr);gap:4px}
+.hours span{border-radius:10px;padding:2px;font-size:12px;line-height:1.3}
+.hours small{display:block;font-size:11px}
+/* Ô nhập sự kiện */
+#filters{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}
+h3{font-size:15px;margin:14px 0 6px;border-top:1px solid var(--line);padding-top:12px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+form label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+form .wide{grid-column:1/-1}
+form input:not([type=checkbox]),form select{font:inherit;font-size:16px;width:100%;min-height:42px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+form .check{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+form .check input{width:20px;height:20px}
+form button{grid-column:1/-1}
+.mine{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
+.mine small{display:block}
 </style>
 </head>
 <body>
@@ -95,6 +128,21 @@ dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(4
 <dialog id="settings" aria-label="Cài đặt">
  <div class="sheet-head"><b>Hiển thị sự kiện</b><button id="closeSettings">Đóng</button></div>
  <div id="filters"></div>
+ <h3>Thêm sự kiện</h3>
+ <form id="addForm" novalidate>
+  <label class="wide">Tên sự kiện<input id="fName" maxlength="80" autocomplete="off"></label>
+  <label>Lịch<select id="fCal"><option value="duong">Dương</option><option value="am">Âm</option></select></label>
+  <label>Ngày<input id="fDay" type="number" inputmode="numeric" min="1" max="31"></label>
+  <label>Tháng<input id="fMonth" type="number" inputmode="numeric" min="1" max="12"></label>
+  <label>Năm<input id="fYear" type="number" inputmode="numeric" placeholder="hằng năm"></label>
+  <label style="grid-column:span 2">Nhóm<select id="fGroup"></select></label>
+  <label class="check wide"><input type="checkbox" id="fOff">Là ngày nghỉ (số đỏ)</label>
+  <button class="primary">Thêm vào lịch</button>
+ </form>
+ <p class="mut" id="formStatus" role="status">Để trống ô Năm nếu sự kiện lặp lại hằng năm.</p>
+ <div id="mineList"></div>
+ <button class="full" id="export" hidden>Xuất CSV để sao lưu</button>
+ <h3>File CSV riêng</h3>
  <button class="full" id="pick">Nạp CSV riêng (giỗ, sinh nhật…)</button>
  <button class="full" id="clear" hidden>Xóa CSV riêng</button>
  <input type="file" id="file" accept=".csv,text/csv" hidden>

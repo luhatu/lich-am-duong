@@ -18,6 +18,9 @@ Mở app một lần khi có mạng, sau đó dùng được offline. Nên thêm
 ## Thao tác
 Chạm tiêu đề: chọn nhanh ngày/tháng/năm. Vuốt ngang: đổi tháng/tuần/ngày. Chạm ngày đang chọn lần nữa: mở view Ngày.
 
+## Thêm sự kiện trên điện thoại
+Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm *Xuất CSV để sao lưu* để giữ bản dự phòng.
+
 ## Cấu trúc events.csv
 `lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu`
 
