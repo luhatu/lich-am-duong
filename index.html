@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lịch Âm Dương</title>
+<meta name="theme-color" content="#b3261e">
+<meta name="apple-mobile-web-app-title" content="Lịch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#f6f3ee;--card:#fff;--ink:#222019;--mut:#6f695e;--line:#e6e0d5;--acc:#b3261e;--on:#fff;--ram:#fdebb0;--ramk:#7a4f00;--mot:#d9e9fa;--motk:#12508a}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--card:#201f1b;--ink:#eeeae0;--mut:#a49e91;--line:#36332c;--acc:#ff8a7e;--on:#2a0805;--ram:#4d3c0c;--ramk:#ffd866;--mot:#163550;--motk:#9fd0ff}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.wheel:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.app{max-width:460px;margin:auto}
+header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px}
+header button{min-width:44px;padding:6px 8px}
+#title{flex:1;font-weight:700;font-size:18px;white-space:nowrap}
+main{padding:0 8px calc(84px + env(safe-area-inset-bottom));min-height:80vh;touch-action:pan-y}
+nav{position:fixed;bottom:0;left:0;right:0;margin:auto;max-width:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{text-align:center;font-size:12px;font-weight:700;color:var(--mut);padding-bottom:2px}
+.sun,.dow.sun{--day:var(--acc)}.dow.sun{color:var(--acc)}
+.off{--day:var(--acc)}
+.cell{display:flex;flex-direction:column;align-items:center;padding:3px 0;min-height:62px}
+.s{font-size:20px;font-weight:700;line-height:28px;min-width:28px;color:var(--day,var(--ink));font-variant-numeric:tabular-nums;text-align:center}
+.l{font-size:11px;color:var(--mut);line-height:14px}
+.dots{display:flex;gap:3px;height:6px;margin-top:2px}.dots i{width:6px;height:6px;border-radius:6px}
+.out{opacity:.38}
+.ram{background:var(--ram)}.ram .l,.ram .lbig{color:var(--ramk);font-weight:700}
+.mot{background:var(--mot)}.mot .l,.mot .lbig{color:var(--motk);font-weight:700}
+.today .s{background:var(--acc);color:var(--on);border-radius:20px}
+.sel{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+h2{font-size:15px;margin:0 0 6px}
+.mut,small{color:var(--mut);font-size:13px}
+.ev{display:block;font-size:13px;line-height:1.35;margin-top:5px;border-radius:6px;padding:4px 8px;background:color-mix(in srgb,var(--c) 16%,var(--card));border-left:3px solid var(--c);text-align:left;color:var(--ink)}
+.row{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:6px;align-items:center}
+.date{display:flex;flex-direction:column;align-items:center;width:56px;flex:none}
+.body{flex:1;min-width:0}
+.next{display:flex;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;background:none}
+.next b{min-width:44px}.next small{display:block}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:center}
+.day section{padding:16px 12px}
+.big{font-size:132px;font-weight:800;line-height:1.05;color:var(--ink)}.big.red{color:var(--acc)}
+.bot{border-top:2px dashed var(--line)}
+.lbig{font-size:68px;font-weight:700;line-height:1.1}
+.bot h2{margin-top:14px}
+.hours{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.hours span{border:1px solid var(--line);border-radius:99px;padding:3px;font-size:13px;background:var(--card);color:var(--ink)}
+dialog{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);width:100%;max-width:460px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:90dvh}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40%)}}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.wheels{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px;text-align:center}
+.wheel-box{position:relative}
+.wheel-box:before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-block:2px solid var(--acc);pointer-events:none}
+.wheel{height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
+ -webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent)}
+.wheel:before,.wheel:after{content:"";display:block;height:88px}
+.wheel::-webkit-scrollbar{display:none}
+.wheel div{height:44px;line-height:44px;scroll-snap-align:center;font-size:19px;font-variant-numeric:tabular-nums;cursor:pointer}
+.wheel div.on{font-weight:800;color:var(--acc);font-size:23px}
+#preview{text-align:center;margin:10px 0 0}
+#filters label{display:flex;gap:10px;align-items:center;min-height:36px}
+#filters input{width:20px;height:20px}
+.full{width:100%;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+ <header>
+  <button id="prev" aria-label="Trước">‹</button>
+  <button id="title" aria-haspopup="dialog"></button>
+  <button id="next" aria-label="Sau">›</button>
+  <button id="today">Nay</button>
+  <button id="gear" aria-label="Cài đặt">⚙</button>
+ </header>
+ <main id="view"></main>
+ <nav id="views"><button data-v="day">Ngày</button><button data-v="week">Tuần</button><button data-v="month">Tháng</button></nav>
+</div>
+<dialog id="picker" aria-label="Chọn nhanh ngày tháng năm">
+ <div class="sheet-head"><button id="cancel">Hủy</button><b>Chọn ngày</b><button id="done" class="primary">Xong</button></div>
+ <div class="wheels" id="wheels"></div>
+ <p class="mut" id="preview"></p>
+</dialog>
+<dialog id="settings" aria-label="Cài đặt">
+ <div class="sheet-head"><b>Hiển thị sự kiện</b><button id="closeSettings">Đóng</button></div>
+ <div id="filters"></div>
+ <button class="full" id="pick">Nạp CSV riêng (giỗ, sinh nhật…)</button>
+ <button class="full" id="clear" hidden>Xóa CSV riêng</button>
+ <input type="file" id="file" accept=".csv,text/csv" hidden>
+ <p class="mut" id="ownStatus" role="status"></p>
+ <p class="mut" id="status" role="status"></p>
+</dialog>
+<script src="lunar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

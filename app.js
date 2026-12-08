@@ -1,0 +1,220 @@
+const CSV_URL = 'events.csv';
+const MIN_Y = 1900, MAX_Y = 2100;
+const GROUPS = { le: ['Nghỉ lễ', '#d93025'], truyen_thong: ['Truyền thống', '#d98200'], ky_niem: ['Kỷ niệm', '#7b4fd1'], truong_hoc: ['Trường học', '#1a73e8'], gio: ['Ngày giỗ', '#6d6d6d'], sinh_nhat: ['Sinh nhật', '#d6368b'], khac: ['Khác', '#188038'] };
+const DOW = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const mk = (y, m, d) => new Date(y, m, d, 12);
+const now = () => { const t = new Date(); return mk(t.getFullYear(), t.getMonth(), t.getDate()); };
+const add = (d, n) => mk(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const same = (a, b) => a.toDateString() === b.toDateString();
+const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+const monday = d => add(d, -((d.getDay() + 6) % 7));
+const clamp = d => d < mk(MIN_Y, 0, 1) ? mk(MIN_Y, 0, 1) : d > mk(MAX_Y, 11, 31) ? mk(MAX_Y, 11, 31) : d;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cache = new Map();
+const lunar = d => {
+  const k = d.toDateString();
+  if (!cache.has(k)) cache.set(k, Lunar.convert(d.getDate(), d.getMonth() + 1, d.getFullYear()));
+  return cache.get(k);
+};
+
+let sel = now(), view = store.get('view') || 'month', base = [], own = [], hidden = new Set();
+
+/* ---------- CSV ---------- */
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '').trim();
+  const head = text.split(/\r?\n/)[0], sep = head.split(';').length > head.split(',').length ? ';' : ',';
+  const rows = [[]]; let cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { rows.at(-1).push(cell); cell = ''; }
+    else if (c === '\n') { rows.at(-1).push(cell); cell = ''; rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell);
+  const keys = rows.shift().map(k => k.trim().toLowerCase());
+  if (!['lich', 'ngay', 'thang', 'ten'].every(k => keys.includes(k))) throw new Error('CSV thiếu cột lich, ngay, thang hoặc ten');
+  return rows.map(r => Object.fromEntries(keys.map((k, i) => [k, (r[i] || '').trim()]))).filter(e => e.ten && e.ngay && e.thang);
+}
+function matches(e, d) {
+  const isLunar = e.lich.toLowerCase() === 'am', L = isLunar ? lunar(d) : null;
+  const day = isLunar ? L.day : d.getDate(), month = isLunar ? L.month : d.getMonth() + 1, year = isLunar ? L.year : d.getFullYear();
+  if (isLunar && L.leap) return false;
+  if (+e.thang !== month || (e.nam && +e.nam !== year) || (e.tu_nam && year < +e.tu_nam) || (e.den_nam && year > +e.den_nam)) return false;
+  const rule = e.ngay.toLowerCase();
+  const lastLunar = () => lunar(add(d, 1)).day === 1;
+  if (rule === 'cuoi') return isLunar ? lastLunar() : day === dim(year, month - 1);
+  const nth = rule.match(/^(cn|t[2-7])([1-5])$/);
+  if (nth && !isLunar) return d.getDay() === (nth[1] === 'cn' ? 0 : +nth[1][1] - 1) && Math.ceil(day / 7) === +nth[2];
+  // giỗ ngày 30 nhưng tháng thiếu: tính vào ngày 29
+  if (isLunar && +rule === 30 && day === 29 && lastLunar()) return true;
+  return +rule === day;
+}
+const group = e => GROUPS[e.nhom] ? e.nhom : 'khac';
+const eventsOn = d => base.concat(own).filter(e => !hidden.has(group(e)) && matches(e, d));
+const chip = e => `<div class="ev" style="--c:${GROUPS[group(e)][1]}" title="${esc(e.ten + (e.ghi_chu ? ' – ' + e.ghi_chu : ''))}">${esc(e.ten)}</div>`;
+
+/* ---------- Bảng trượt chọn ngày ---------- */
+let draft = sel;
+const range = (a, n) => [...Array(n)].map((_, i) => a + i);
+const withMonth = (y, m, d) => mk(y, m, Math.min(d, dim(y, m)));
+const wheels = [
+  { label: 'Ngày', list: () => range(1, dim(draft.getFullYear(), draft.getMonth())), get: () => draft.getDate(), set: v => mk(draft.getFullYear(), draft.getMonth(), v) },
+  { label: 'Tháng', list: () => range(1, 12), get: () => draft.getMonth() + 1, set: v => withMonth(draft.getFullYear(), v - 1, draft.getDate()) },
+  { label: 'Năm', list: () => range(MIN_Y, MAX_Y - MIN_Y + 1), get: () => draft.getFullYear(), set: v => withMonth(v, draft.getMonth(), draft.getDate()) }
+];
+const STEP = 44;
+function buildWheels() {
+  wheels.forEach(w => {
+    const el = document.createElement('div'); el.className = 'wl';
+    el.innerHTML = `<span>${w.label}</span><div class="wheel-box"><div class="wheel" tabindex="0" aria-label="${w.label}"></div></div>`;
+    $('wheels').append(el);
+    w.el = el.querySelector('.wheel');
+    w.el.onclick = e => { if (e.target.dataset.v) w.el.scrollTo({ top: w.list().indexOf(+e.target.dataset.v) * STEP, behavior: 'smooth' }); };
+    w.el.onscroll = () => {
+      clearTimeout(w.timer);
+      w.timer = setTimeout(() => readWheel(w), 120);
+    };
+  });
+}
+function readWheel(w) {
+  clearTimeout(w.timer);
+  const v = w.list()[Math.round(w.el.scrollTop / STEP)];
+  if (v != null && v !== w.get()) { draft = w.set(v); syncWheels(); }
+}
+function syncWheels() {
+  wheels.forEach(w => {
+    const list = w.list();
+    if (w.el.children.length !== list.length) w.el.innerHTML = list.map(v => `<div data-v="${v}">${v}</div>`).join('');
+    [...w.el.children].forEach(c => c.classList.toggle('on', +c.dataset.v === w.get()));
+    const top = list.indexOf(w.get()) * STEP;
+    if (Math.abs(w.el.scrollTop - top) > STEP / 2) w.el.scrollTop = top;
+  });
+  const L = lunar(draft);
+  $('preview').textContent = `${DOW[draft.getDay()]} · Âm lịch ${L.day}/${L.month}${L.leap ? ' nhuận' : ''} năm ${Lunar.yearName(L.year)}`;
+}
+
+/* ---------- Các trang lịch ---------- */
+const fmt = d => `${d.getDate()}/${d.getMonth() + 1}`;
+const lunarText = L => `${L.day}/${L.month}${L.leap ? ' nhuận' : ''}`;
+const mark = (d, L, ev) => [d.getDay() === 0 && 'sun', ev.some(e => e.nghi === '1') && 'off', L.day === 15 && 'ram', L.day === 1 && 'mot', same(d, now()) && 'today', same(d, sel) && 'sel'].filter(Boolean).join(' ');
+function monthCell(d) {
+  const L = lunar(d), ev = eventsOn(d), out = d.getMonth() !== sel.getMonth() ? ' out' : '';
+  const label = L.day === 1 || d.getDate() === 1 ? `${L.day}/${L.month}${L.leap ? 'n' : ''}` : L.day;
+  const dots = ev.slice(0, 3).map(e => `<i style="background:${GROUPS[group(e)][1]}"></i>`).join('');
+  return `<button class="cell ${mark(d, L, ev)}${out}" data-t="${d.getTime()}" aria-label="${fmt(d)}, âm ${lunarText(L)}${ev.length ? ', ' + esc(ev.map(e => e.ten).join(', ')) : ''}"><span class="s">${d.getDate()}</span><span class="l">${label}</span><span class="dots">${dots}</span></button>`;
+}
+function weekRow(d) {
+  const L = lunar(d), ev = eventsOn(d);
+  return `<button class="row ${mark(d, L, ev)}" data-t="${d.getTime()}"><span class="date"><small>${d.getDay() ? 'T' + (d.getDay() + 1) : 'CN'}</small><span class="s">${d.getDate()}</span><span class="l">âm ${L.day}/${L.month}${L.leap ? 'n' : ''}</span></span><span class="body"><span class="l">${Lunar.dayName(L.jd)}${L.day === 15 ? ' · Rằm' : L.day === 1 ? ' · Mùng 1' : ''}</span>${ev.map(chip).join('')}</span></button>`;
+}
+const head = () => [1, 2, 3, 4, 5, 6, 0].map(i => `<div class="dow${i ? '' : ' sun'}">${i ? 'T' + (i + 1) : 'CN'}</div>`).join('');
+function info(d) {
+  const L = lunar(d);
+  return `<div>Ngày <b>${Lunar.dayName(L.jd)}</b> · tháng ${Lunar.monthName(L.month, L.year)}${L.leap ? ' (nhuận)' : ''} · năm ${Lunar.yearName(L.year)}</div><div class="mut">Tiết khí: ${Lunar.term(L.jd)}${Lunar.termStarts(L.jd) ? ' (bắt đầu hôm nay)' : ''}</div>`;
+}
+function upcoming() {
+  const up = [];
+  for (let i = 1; i < 120 && up.length < 6; i++) {
+    const d = add(sel, i), l = lunar(d), names = eventsOn(d).map(e => e.ten);
+    if (l.day === 1) names.unshift(`Mùng 1 tháng ${l.month}`);
+    if (l.day === 15) names.unshift(`Rằm tháng ${l.month}`);
+    if (names.length) up.push(`<button class="next" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small>còn ${i} ngày · âm ${lunarText(l)}</small></span></button>`);
+  }
+  return `<section class="card"><h2>Sắp tới</h2>${up.join('')}</section>`;
+}
+function render() {
+  const y = sel.getFullYear(), m = sel.getMonth(), L = lunar(sel), ev = eventsOn(sel);
+  let title, html;
+  if (view === 'month') {
+    const first = monday(mk(y, m, 1)), cells = Math.ceil(((mk(y, m, 1).getDay() + 6) % 7 + dim(y, m)) / 7) * 7;
+    title = `Tháng ${m + 1}, ${y}`;
+    html = `<div class="grid">${head()}${range(0, cells).map(i => monthCell(add(first, i))).join('')}</div>
+    <section class="card"><h2>${DOW[sel.getDay()]} ${fmt(sel)} · Âm ${lunarText(L)}</h2>${info(sel)}${ev.map(chip).join('')}</section>${upcoming()}`;
+  } else if (view === 'week') {
+    const first = monday(sel), last = add(first, 6);
+    title = `${fmt(first)} – ${fmt(last)}/${last.getFullYear()}`;
+    html = range(0, 7).map(i => weekRow(add(first, i))).join('');
+  } else {
+    title = `${fmt(sel)}/${y}`;
+    html = `<div class="day"><section class="top"><div class="mut">Dương lịch · Tháng ${m + 1} năm ${y}</div><div class="big${sel.getDay() === 0 || ev.some(e => e.nghi === '1') ? ' red' : ''}">${sel.getDate()}</div><b>${DOW[sel.getDay()]}</b>${ev.map(chip).join('')}</section>
+    <section class="bot ${L.day === 15 ? 'ram' : L.day === 1 ? 'mot' : ''}"><div class="mut">Âm lịch · Tháng ${L.month}${L.leap ? ' nhuận' : ''} năm ${Lunar.yearName(L.year)}</div><div class="lbig">${L.day}</div>${L.day === 15 ? '<b>Ngày Rằm</b>' : L.day === 1 ? '<b>Mùng 1</b>' : ''}${info(sel)}<h2>Giờ hoàng đạo</h2><div class="hours">${Lunar.goodHours(L.jd).map(h => `<span>${h}</span>`).join('')}</div></section></div>`;
+  }
+  $('title').textContent = title + ' ▾';
+  $('view').innerHTML = html;
+  [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view));
+}
+function go(d) { sel = clamp(d); render(); }
+function move(dir) {
+  if (view === 'day') go(add(sel, dir));
+  else if (view === 'week') go(add(sel, 7 * dir));
+  else go(withMonth(sel.getFullYear(), sel.getMonth() + dir, sel.getDate()));
+}
+function setView(v) { view = v; store.set('view', v); render(); scrollTo(0, 0); }
+
+/* ---------- Thao tác ---------- */
+buildWheels();
+$('title').onclick = () => { draft = sel; $('picker').showModal(); syncWheels(); };
+$('done').onclick = () => { wheels.forEach(readWheel); $('picker').close(); go(draft); };
+$('cancel').onclick = () => $('picker').close();
+$('gear').onclick = () => $('settings').showModal();
+$('closeSettings').onclick = () => $('settings').close();
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('filters').innerHTML = Object.entries(GROUPS).map(([k, [n, c]]) => `<label><input type="checkbox" value="${k}" checked style="accent-color:${c}">${n}</label>`).join('');
+$('filters').onchange = e => { e.target.checked ? hidden.delete(e.target.value) : hidden.add(e.target.value); render(); };
+$('today').onclick = () => go(now());
+$('prev').onclick = () => move(-1);
+$('next').onclick = () => move(1);
+$('views').onclick = e => { if (e.target.dataset.v) setView(e.target.dataset.v); };
+$('view').onclick = e => {
+  const t = e.target.closest('[data-t]'); if (!t) return;
+  const d = new Date(+t.dataset.t);
+  if (same(d, sel) && !t.classList.contains('next')) setView('day'); else go(d);
+};
+let start = null;
+$('view').addEventListener('touchstart', e => { start = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+$('view').addEventListener('touchend', e => {
+  if (!start) return;
+  const dx = e.changedTouches[0].clientX - start.clientX, dy = e.changedTouches[0].clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener('keydown', e => {
+  const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (n && !e.altKey && !e.metaKey && !e.ctrlKey && !document.querySelector('dialog[open]')) move(n);
+});
+// mở lại app vào ngày hôm sau thì chuyển sang ngày mới
+let seen = now();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const t = now(); if (!same(t, seen)) { if (same(sel, seen)) sel = t; seen = t; render(); }
+});
+
+/* ---------- Nạp dữ liệu ---------- */
+const showOwn = () => { $('clear').hidden = !own.length; $('ownStatus').textContent = own.length ? `Đang dùng ${own.length} dòng riêng, chỉ lưu trên máy này.` : ''; };
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const text = await f.text(); own = parseCSV(text); store.set('ownCsv', text); showOwn(); render(); }
+  catch (err) { $('ownStatus').textContent = err.message + '. Kiểm tra dòng tiêu đề và lưu file dạng CSV UTF-8.'; }
+  e.target.value = '';
+};
+$('clear').onclick = () => { own = []; store.set('ownCsv', null); showOwn(); render(); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+(async () => {
+  try { const t = store.get('ownCsv'); if (t) own = parseCSV(t); } catch {}
+  showOwn(); render();
+  try {
+    const r = await fetch(CSV_URL, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    base = parseCSV(await r.text());
+    $('status').textContent = `Đã đọc ${base.length} dòng từ ${CSV_URL}.`;
+  } catch {
+    $('status').textContent = `Chưa đọc được ${CSV_URL}. Kiểm tra file đã nằm cùng thư mục với index.html.`;
+  }
+  render();
+})();
