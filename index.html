@@ -11,8 +11,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:#f6f3ee;--card:#fff;--ink:#222019;--mut:#6f695e;--line:#e6e0d5;--acc:#137a4b;--on:#fff;--sun:#c02a20;--hol:#fdebb0;--lun:#d9e9fa;--lunk:#12508a}
-@media (prefers-color-scheme:dark){:root{--bg:#141310;--card:#201f1b;--ink:#eeeae0;--mut:#a49e91;--line:#36332c;--acc:#6fd6a0;--on:#052b19;--sun:#ff8a7e;--hol:#4d3c0c;--lun:#163550;--lunk:#9fd0ff}}
+:root{color-scheme:light dark;--bg:#f6f3ee;--card:#fff;--ink:#222019;--mut:#6f695e;--line:#e6e0d5;--acc:#137a4b;--on:#fff;--sun:#c02a20;--lun:#d9e9fa;--lunk:#12508a;--g-le:#fdebb0;--g-gio:#dcdad4;--g-sinh_nhat:#d3efd9;--g-ky_niem:#fadce6}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--card:#201f1b;--ink:#eeeae0;--mut:#a49e91;--line:#36332c;--acc:#6fd6a0;--on:#052b19;--sun:#ff8a7e;--lun:#163550;--lunk:#9fd0ff;--g-le:#4d3c0c;--g-gio:#3d3c37;--g-sinh_nhat:#1d4128;--g-ky_niem:#4a2332}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
@@ -32,10 +32,13 @@ nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);colo
 .l{font-size:11px;color:var(--mut);line-height:14px}
 .dots{height:6px;margin-top:2px}.dots i{display:block;width:6px;height:6px;border-radius:6px;background:var(--mut)}
 .out{opacity:.38}
-/* Nền: vàng = ngày lễ (dương, nửa trên), xanh = Mùng 1 và Rằm (âm, nửa dưới) */
-.hol{background:var(--hol)}
+/* Nền ô: màu nhóm sự kiện (nửa trên), xanh dương = Mùng 1 và Rằm (nửa dưới) */
+.g-le{--g:var(--g-le)}.g-gio{--g:var(--g-gio)}.g-sinh_nhat{--g:var(--g-sinh_nhat)}.g-ky_niem{--g:var(--g-ky_niem)}
+.g{background:var(--g)}
+.ev.g-le,.ev.g-gio,.ev.g-sinh_nhat,.ev.g-ky_niem{background:var(--g);border-color:transparent}
+.lm{box-shadow:inset 4px 0 0 var(--lunk)}
 .lun{background:var(--lun)}.lun .l,.lun .lbig{color:var(--lunk);font-weight:700}
-.hol.lun{background:linear-gradient(var(--hol) 55%,var(--lun) 55%)}
+.g.lun{background:linear-gradient(var(--g) 55%,var(--lun) 55%)}
 .today .s{background:var(--acc);color:var(--on);border-radius:20px}
 .sel{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
@@ -45,7 +48,7 @@ h2{font-size:15px;margin:0 0 6px}
 .row{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:6px;align-items:center}
 .date{display:flex;flex-direction:column;align-items:center;width:56px;flex:none}
 .body{flex:1;min-width:0}
-.next{display:flex;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 0;background:none}
+.next{display:flex;gap:12px;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;margin-top:4px}
 .next b{min-width:44px}.next small{display:block}
 .day{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:center}
 .day section{padding:16px 12px}
@@ -141,12 +144,12 @@ form button{grid-column:1/-1}
   <label>Lịch<select id="fCal"><option value="duong">Dương</option><option value="am">Âm</option></select></label>
   <label>Ngày<input id="fDay" type="number" inputmode="numeric" min="1" max="31"></label>
   <label>Tháng<input id="fMonth" type="number" inputmode="numeric" min="1" max="12"></label>
-  <label>Năm<input id="fYear" type="number" inputmode="numeric" placeholder="hằng năm"></label>
+  <label>Năm<input id="fYear" type="number" inputmode="numeric" placeholder="tùy chọn"></label>
   <label style="grid-column:span 2">Nhóm<select id="fGroup"></select></label>
-  <label class="check wide"><input type="checkbox" id="fOff">Là ngày lễ (nền vàng)</label>
+  <label class="check wide"><input type="checkbox" id="fRepeat" checked>Lặp lại hằng năm</label>
   <button class="primary">Thêm vào lịch</button>
  </form>
- <p class="mut" id="formStatus" role="status">Để trống ô Năm nếu sự kiện lặp lại hằng năm.</p>
+ <p class="mut" id="formStatus" role="status"></p>
  <div id="mineList"></div>
  <button class="full" id="export" hidden>Xuất CSV để sao lưu</button>
  <h3>File CSV riêng</h3>

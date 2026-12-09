@@ -1,6 +1,7 @@
 const CSV_URL = 'events.csv';
 const MIN_Y = 1900, MAX_Y = 2100;
-const GROUPS = { le: ['Nghỉ lễ', '#d93025'], truyen_thong: ['Truyền thống', '#d98200'], ky_niem: ['Kỷ niệm', '#7b4fd1'], truong_hoc: ['Trường học', '#1a73e8'], gio: ['Ngày giỗ', '#6d6d6d'], sinh_nhat: ['Sinh nhật', '#d6368b'], khac: ['Khác', '#188038'] };
+const GROUPS = { le: ['Nghỉ lễ'], gio: ['Ngày giỗ'], sinh_nhat: ['Sinh nhật'], ky_niem: ['Kỷ niệm'], khac: ['Sự kiện'] };
+const PRIORITY = ['le', 'gio', 'sinh_nhat', 'ky_niem']; // nhóm nào có nền thì ô lấy màu của nhóm đứng đầu
 const DOW = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -43,7 +44,7 @@ function matches(e, d) {
   const isLunar = e.lich.toLowerCase() === 'am', L = isLunar ? lunar(d) : null;
   const day = isLunar ? L.day : d.getDate(), month = isLunar ? L.month : d.getMonth() + 1, year = isLunar ? L.year : d.getFullYear();
   if (isLunar && L.leap) return false;
-  if (+e.thang !== month || (e.nam && +e.nam !== year) || (e.tu_nam && year < +e.tu_nam) || (e.den_nam && year > +e.den_nam)) return false;
+  if (+e.thang !== month || (e.nam && (e.lap === '1' ? year < +e.nam : +e.nam !== year)) || (e.tu_nam && year < +e.tu_nam) || (e.den_nam && year > +e.den_nam)) return false;
   const rule = e.ngay.toLowerCase();
   const lastLunar = () => lunar(add(d, 1)).day === 1;
   if (rule === 'cuoi') return isLunar ? lastLunar() : day === dim(year, month - 1);
@@ -53,16 +54,24 @@ function matches(e, d) {
   if (isLunar && +rule === 30 && day === 29 && lastLunar()) return true;
   return +rule === day;
 }
-const group = e => GROUPS[e.nhom] ? e.nhom : 'khac';
+// nhóm cũ (truyen_thong, truong_hoc...) tính là khac; dòng cũ có nghi=1 tính là le
+const group = e => e.nghi === '1' ? 'le' : GROUPS[e.nhom] ? e.nhom : 'khac';
+const topGroup = ev => PRIORITY.find(k => ev.some(e => group(e) === k));
+// ghi năm gốc + lặp hằng năm: hiện số năm đã qua (sinh nhật hiện số tuổi)
+const since = (e, d) => {
+  if (e.lap !== '1' || !e.nam) return '';
+  const n = (e.lich.toLowerCase() === 'am' ? lunar(d).year : d.getFullYear()) - +e.nam;
+  return n > 0 ? (group(e) === 'sinh_nhat' ? ` · ${n} tuổi` : ` · ${n} năm`) : '';
+};
 const eventsOn = d => {
   const seen = new Set(); // bỏ dòng trùng (ví dụ đã xuất CSV rồi nạp lại)
   return base.concat(own, mine).filter(e => {
     if (hidden.has(group(e)) || !matches(e, d)) return false;
     const k = e.ten + '|' + group(e);
     return !seen.has(k) && seen.add(k);
-  });
+  }).map(e => ({ ...e, label: e.ten + since(e, d) }));
 };
-const chip = e => `<div class="ev" title="${esc(e.ten + (e.ghi_chu ? ' – ' + e.ghi_chu : ''))}">${esc(e.ten)}</div>`;
+const chip = e => `<div class="ev g-${group(e)}" title="${esc(e.label + (e.ghi_chu ? ' – ' + e.ghi_chu : ''))}">${esc(e.label)}</div>`;
 
 /* ---------- Bảng trượt chọn ngày ---------- */
 let draft = sel;
@@ -107,14 +116,13 @@ function syncWheels() {
 /* ---------- Các trang lịch ---------- */
 const fmt = d => `${d.getDate()}/${d.getMonth() + 1}`;
 const lunarText = L => `${L.day}/${L.month}${L.leap ? ' nhuận' : ''}`;
-const isHoliday = ev => ev.some(e => e.nghi === '1');
 const isLunarMark = L => L.day === 1 || L.day === 15;
-const mark = (d, L, ev) => [d.getDay() === 0 && 'sun', isHoliday(ev) && 'hol', isLunarMark(L) && 'lun', same(d, now()) && 'today', same(d, sel) && 'sel'].filter(Boolean).join(' ');
+const mark = (d, L, ev) => [d.getDay() === 0 && 'sun', topGroup(ev) && 'g g-' + topGroup(ev), isLunarMark(L) && 'lun', same(d, now()) && 'today', same(d, sel) && 'sel'].filter(Boolean).join(' ');
 function monthCell(d) {
   const L = lunar(d), ev = eventsOn(d), out = d.getMonth() !== sel.getMonth() ? ' out' : '';
   const label = L.day === 1 || d.getDate() === 1 ? `${L.day}/${L.month}${L.leap ? 'n' : ''}` : L.day;
-  const dots = ev.some(e => e.nghi !== '1') ? '<i></i>' : ''; // ngày lễ đã có nền vàng
-  return `<button class="cell ${mark(d, L, ev)}${out}" data-t="${d.getTime()}" aria-label="${fmt(d)}, âm ${lunarText(L)}${ev.length ? ', ' + esc(ev.map(e => e.ten).join(', ')) : ''}"><span class="s">${d.getDate()}</span><span class="l">${label}</span><span class="dots">${dots}</span></button>`;
+  const dots = ev.some(e => group(e) === 'khac') ? '<i></i>' : ''; // các nhóm khác đã có nền màu
+  return `<button class="cell ${mark(d, L, ev)}${out}" data-t="${d.getTime()}" aria-label="${fmt(d)}, âm ${lunarText(L)}${ev.length ? ', ' + esc(ev.map(e => e.label).join(', ')) : ''}"><span class="s">${d.getDate()}</span><span class="l">${label}</span><span class="dots">${dots}</span></button>`;
 }
 function weekRow(d) {
   const L = lunar(d), ev = eventsOn(d), shown = ev.slice(0, 2), more = ev.length - shown.length;
@@ -125,14 +133,15 @@ function info(d) {
   const L = lunar(d);
   return `<div>Ngày <b>${Lunar.dayName(L.jd)}</b> · tháng ${Lunar.monthName(L.month, L.year)}${L.leap ? ' (nhuận)' : ''} · năm ${Lunar.yearName(L.year)}</div><div class="mut">Tiết khí: ${Lunar.term(L.jd)}${Lunar.termStarts(L.jd) ? ' (bắt đầu hôm nay)' : ''}</div>`;
 }
-const LEGEND = '<div class="legend"><span><i style="background:var(--acc);border-radius:9px"></i>Hôm nay</span><span><i style="background:var(--hol)"></i>Ngày lễ</span><span><i style="background:var(--lun)"></i>Mùng 1, Rằm</span><span><i style="background:var(--mut);width:6px;height:6px;border-radius:9px"></i>Sự kiện</span></div>';
+const LEGEND = `<div class="legend"><span><i style="background:var(--acc);border-radius:9px"></i>Hôm nay</span><span><i style="background:var(--lun)"></i>Mùng 1, Rằm</span>${PRIORITY.map(k => `<span><i style="background:var(--g-${k})"></i>${GROUPS[k][0]}</span>`).join('')}<span><i style="background:var(--mut);width:6px;height:6px;border-radius:9px"></i>${GROUPS.khac[0]}</span></div>`;
 function upcoming() {
   const up = [];
   for (let i = 1; i < 120 && up.length < 6; i++) {
-    const d = add(sel, i), l = lunar(d), names = eventsOn(d).map(e => e.ten);
+    const d = add(sel, i), l = lunar(d), ev = eventsOn(d), names = ev.map(e => e.label), tg = topGroup(ev), lm = isLunarMark(l);
     if (l.day === 1) names.unshift(`Mùng 1 tháng ${l.month}`);
     if (l.day === 15) names.unshift(`Rằm tháng ${l.month}`);
-    if (names.length) up.push(`<button class="next" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small>còn ${i} ngày · âm ${lunarText(l)}</small></span></button>`);
+    const cls = [tg && 'g g-' + tg, !tg && lm && 'lun', tg && lm && 'lm'].filter(Boolean).join(' ');
+    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small>còn ${i} ngày · âm ${lunarText(l)}</small></span></button>`);
   }
   return `<section class="card"><h2>Sắp tới</h2>${up.join('')}</section>`;
 }
@@ -150,7 +159,7 @@ function render() {
     html = range(0, 7).map(i => weekRow(add(first, i))).join('');
   } else {
     title = `${fmt(sel)}/${y}`;
-    html = `<div class="day"><section class="top${isHoliday(ev) ? ' hol' : ''}"><div class="cap">Dương lịch · Tháng ${m + 1} năm ${y}</div><div class="big${same(sel, now()) ? ' now' : sel.getDay() === 0 ? ' red' : ''}"><span>${sel.getDate()}</span></div><b>${DOW[sel.getDay()]}</b>${ev.map(chip).join('')}</section>
+    html = `<div class="day"><section class="top${topGroup(ev) ? ' g g-' + topGroup(ev) : ''}"><div class="cap">Dương lịch · Tháng ${m + 1} năm ${y}</div><div class="big${same(sel, now()) ? ' now' : sel.getDay() === 0 ? ' red' : ''}"><span>${sel.getDate()}</span></div><b>${DOW[sel.getDay()]}</b>${ev.map(chip).join('')}</section>
     <section class="bot${isLunarMark(L) ? ' lun' : ''}"><div class="cap">Âm lịch · Tháng ${L.month}${L.leap ? ' nhuận' : ''} năm ${Lunar.yearName(L.year)}</div><div class="lbig">${L.day}</div>${L.day === 15 ? '<b>Ngày Rằm</b>' : L.day === 1 ? '<b>Mùng 1</b>' : ''}${info(sel)}<h2>Giờ hoàng đạo</h2><div class="hours">${Lunar.goodHours(L.jd).map(h => `<span>${h.replace(' (', '<small>').replace(')', '</small>')}</span>`).join('')}</div></section></div>`;
   }
   document.body.dataset.view = view;
@@ -178,7 +187,7 @@ buildWheels();
 $('title').onclick = () => { draft = sel; $('picker').showModal(); syncWheels(); };
 $('done').onclick = () => { wheels.forEach(readWheel); $('picker').close(); go(draft); };
 $('cancel').onclick = () => $('picker').close();
-$('gear').onclick = () => { prefill(); say('Để trống ô Năm nếu sự kiện lặp lại hằng năm.'); $('settings').showModal(); $('settings').scrollTop = 0; };
+$('gear').onclick = () => { prefill(); say(''); $('settings').showModal(); $('settings').scrollTop = 0; };
 $('closeSettings').onclick = () => $('settings').close();
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $('filters').innerHTML = Object.entries(GROUPS).map(([k, [n]]) => `<label><input type="checkbox" value="${k}" checked style="accent-color:var(--acc)">${n}</label>`).join('');
@@ -213,10 +222,10 @@ document.addEventListener('visibilitychange', () => {
 
 
 /* ---------- Sự kiện tự nhập (lưu trên máy) ---------- */
-const COLS = ['lich', 'ngay', 'thang', 'nam', 'tu_nam', 'den_nam', 'ten', 'nhom', 'nghi', 'ghi_chu'];
+const COLS = ['lich', 'ngay', 'thang', 'nam', 'lap', 'tu_nam', 'den_nam', 'ten', 'nhom', 'ghi_chu'];
 const saveMine = () => { store.set('myEvents', JSON.stringify(mine)); showMine(); render(); };
 const say = text => { $('formStatus').textContent = text; };
-const when = e => `${e.ngay}/${e.thang}${e.nam ? '/' + e.nam : ' hằng năm'} · ${e.lich === 'am' ? 'âm' : 'dương'} lịch`;
+const when = e => `${e.ngay}/${e.thang}${e.nam ? '/' + e.nam : ''}${e.lap === '1' || !e.nam ? ' · hằng năm' : ''} · ${e.lich === 'am' ? 'âm' : 'dương'} lịch`;
 function showMine() {
   $('mineList').innerHTML = mine.map((e, i) => `<div class="mine"><span>${esc(e.ten)}<small>${when(e)}</small></span><button type="button" data-i="${i}" aria-label="Xóa ${esc(e.ten)}">Xóa</button></div>`).join('');
   $('export').hidden = !mine.length;
@@ -225,7 +234,16 @@ function prefill() { // lấy sẵn ngày đang chọn
   const am = $('fCal').value === 'am', L = lunar(sel);
   $('fDay').value = am ? L.day : sel.getDate();
   $('fMonth').value = am ? L.month : sel.getMonth() + 1;
+  $('fYear').value = '';
+  syncRepeat();
 }
+// lặp hằng năm: năm là tùy chọn (năm gốc để tính số năm); không lặp: bắt buộc có năm
+function syncRepeat() {
+  const rep = $('fRepeat').checked;
+  $('fYear').placeholder = rep ? 'tùy chọn' : 'bắt buộc';
+  if (!rep && !$('fYear').value) $('fYear').value = $('fCal').value === 'am' ? lunar(sel).year : sel.getFullYear();
+}
+$('fRepeat').onchange = syncRepeat;
 $('fGroup').innerHTML = Object.entries(GROUPS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
 $('fGroup').value = 'khac';
 $('fCal').onchange = prefill;
@@ -235,12 +253,14 @@ $('addForm').onsubmit = ev => {
   const year = $('fYear').value.trim();
   if (!ten) return say('Hãy nhập tên sự kiện.');
   if (!Number.isInteger(month) || month < 1 || month > 12) return say('Tháng phải từ 1 đến 12.');
-  if (year && !(+year >= MIN_Y && +year <= MAX_Y)) return say(`Năm phải từ ${MIN_Y} đến ${MAX_Y}, hoặc để trống.`);
+  const repeat = $('fRepeat').checked;
+  if (!repeat && !year) return say('Sự kiện không lặp lại cần có năm.');
+  if (year && !(+year >= MIN_Y && +year <= MAX_Y)) return say(`Năm phải từ ${MIN_Y} đến ${MAX_Y}.`);
   const max = lich === 'am' ? 30 : dim(+year || 2000, month - 1);
   if (!Number.isInteger(day) || day < 1 || day > max) return say(`Ngày phải từ 1 đến ${max}.`);
-  mine.push({ lich, ngay: String(day), thang: String(month), nam: year, tu_nam: '', den_nam: '', ten, nhom: $('fGroup').value, nghi: $('fOff').checked ? '1' : '0', ghi_chu: '' });
+  mine.push({ lich, ngay: String(day), thang: String(month), nam: year, lap: repeat ? '1' : '', tu_nam: '', den_nam: '', ten, nhom: $('fGroup').value, ghi_chu: '' });
   saveMine();
-  $('fName').value = ''; $('fOff').checked = false;
+  $('fName').value = ''; $('fYear').value = ''; syncRepeat();
   say(`Đã thêm “${ten}” (${when(mine.at(-1))}).`);
 };
 $('mineList').onclick = ev => {
