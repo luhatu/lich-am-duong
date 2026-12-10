@@ -57,11 +57,12 @@ function matches(e, d) {
 // nhóm cũ (truyen_thong, truong_hoc...) tính là khac; dòng cũ có nghi=1 tính là le
 const group = e => e.nghi === '1' ? 'le' : GROUPS[e.nhom] ? e.nhom : 'khac';
 const topGroup = ev => PRIORITY.find(k => ev.some(e => group(e) === k));
-// ghi năm gốc + lặp hằng năm: hiện số năm đã qua (sinh nhật hiện số tuổi)
+// có năm gốc (nam + lap=1, hoặc tu_nam): hiện số năm đã qua, ví dụ “sn Minh Anh (4 năm)”
 const since = (e, d) => {
-  if (e.lap !== '1' || !e.nam) return '';
-  const n = (e.lich.toLowerCase() === 'am' ? lunar(d).year : d.getFullYear()) - +e.nam;
-  return n > 0 ? (group(e) === 'sinh_nhat' ? ` · ${n} tuổi` : ` · ${n} năm`) : '';
+  const origin = e.lap === '1' && e.nam ? e.nam : e.tu_nam; // năm gốc: nam (khi lặp hằng năm) hoặc tu_nam
+  if (!origin) return '';
+  const n = (e.lich.toLowerCase() === 'am' ? lunar(d).year : d.getFullYear()) - +origin;
+  return n > 0 ? ` (${n} năm)` : '';
 };
 const eventsOn = d => {
   const seen = new Set(); // bỏ dòng trùng (ví dụ đã xuất CSV rồi nạp lại)
@@ -134,16 +135,21 @@ function info(d) {
   return `<div>Ngày <b>${Lunar.dayName(L.jd)}</b> · tháng ${Lunar.monthName(L.month, L.year)}${L.leap ? ' (nhuận)' : ''} · năm ${Lunar.yearName(L.year)}</div><div class="mut">Tiết khí: ${Lunar.term(L.jd)}${Lunar.termStarts(L.jd) ? ' (bắt đầu hôm nay)' : ''}</div>`;
 }
 const LEGEND = `<div class="legend"><span><i style="background:var(--acc);border-radius:9px"></i>Hôm nay</span><span><i style="background:var(--lun)"></i>Mùng 1, Rằm</span>${PRIORITY.map(k => `<span><i style="background:var(--g-${k})"></i>${GROUPS[k][0]}</span>`).join('')}<span><i style="background:var(--mut);width:6px;height:6px;border-radius:9px"></i>${GROUPS.khac[0]}</span></div>`;
+const daysFromToday = d => {
+  const n = Math.round((d - now()) / 864e5);
+  return n > 0 ? `còn ${n} ngày` : n < 0 ? `đã qua ${-n} ngày` : 'hôm nay';
+};
+// từ ngày 1 của tháng đang xem đến hết tháng kế tiếp
 function upcoming() {
-  const up = [];
-  for (let i = 1; i < 120 && up.length < 6; i++) {
-    const d = add(sel, i), l = lunar(d), ev = eventsOn(d), names = ev.map(e => e.label), tg = topGroup(ev), lm = isLunarMark(l);
+  const up = [], from = mk(sel.getFullYear(), sel.getMonth(), 1), to = mk(sel.getFullYear(), sel.getMonth() + 2, 0);
+  for (let d = from; d <= to; d = add(d, 1)) {
+    const l = lunar(d), ev = eventsOn(d), names = ev.map(e => e.label), tg = topGroup(ev), lm = isLunarMark(l);
     if (l.day === 1) names.unshift(`Mùng 1 tháng ${l.month}`);
     if (l.day === 15) names.unshift(`Rằm tháng ${l.month}`);
     const cls = [tg && 'g g-' + tg, !tg && lm && 'lun', tg && lm && 'lm'].filter(Boolean).join(' ');
-    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small>còn ${i} ngày · âm ${lunarText(l)}</small></span></button>`);
+    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small> · ${daysFromToday(d)} · âm ${lunarText(l)}</small></span></button>`);
   }
-  return `<section class="card"><h2>Sắp tới</h2>${up.join('')}</section>`;
+  return `<section class="card"><h2>Trong tháng và sắp tới</h2>${up.join('')}</section>`;
 }
 function render() {
   const y = sel.getFullYear(), m = sel.getMonth(), L = lunar(sel), ev = eventsOn(sel);

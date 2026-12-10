@@ -41,10 +41,10 @@ Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm
 | ngay | số ngày; `cuoi` = ngày cuối tháng; `CN2` = Chủ nhật thứ 2 (`T22` = thứ Hai thứ 2), chỉ cho dương lịch |
 | thang | 1–12 |
 | nam | năm (năm âm nếu `lich=am`); để trống = lặp hằng năm |
-| tu_nam | chỉ áp dụng từ năm này (không bắt buộc) |
 | den_nam | chỉ áp dụng đến hết năm này (không bắt buộc) |
 | ten | tên hiển thị |
 | nhom | `le` (Nghỉ lễ, nền vàng), `gio` (Ngày giỗ, nền xám), `sinh_nhat` (nền xanh lá nhạt), `ky_niem` (nền hồng nhạt), `khac` (Sự kiện, chấm xám) |
+| tu_nam | năm gốc của sinh nhật, giỗ, kỷ niệm: từ năm này trở đi sự kiện lặp hằng năm và tên hiện thêm “(N năm)”, ví dụ `sn Minh Anh (4 năm)` |
 | lap | `1` = lặp lại hằng năm kể cả khi có ghi `nam` (năm gốc, dùng để hiện “N năm”, “N tuổi”). Để trống: có `nam` thì chỉ đúng năm đó, không có `nam` thì lặp hằng năm |
 | ghi_chu | không bắt buộc |
 
