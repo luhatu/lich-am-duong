@@ -22,6 +22,13 @@ const lunar = d => {
 
 let sel = now(), view = store.get('view') || 'month', base = [], own = [], mine = [], hidden = new Set();
 
+/* ---------- Nhóm người dùng (cột ma_nhom) ---------- */
+// ma_nhom trống: ai cũng thấy; có mã (nhiều mã ngăn bằng |): chỉ nhóm đó thấy
+const norm = s => String(s || '').toUpperCase().replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, '');
+const codesOf = e => e._c || (e._c = (e.ma_nhom || '').split('|').map(norm).filter(Boolean));
+let myCode = ''; // '' = không dùng mã
+const visible = e => { const c = codesOf(e); return !c.length || c.includes(myCode); };
+
 /* ---------- CSV ---------- */
 function parseCSV(text) {
   text = text.replace(/^﻿/, '').trim();
@@ -67,7 +74,7 @@ const since = (e, d) => {
 const eventsOn = d => {
   const seen = new Set(); // bỏ dòng trùng (ví dụ đã xuất CSV rồi nạp lại)
   return base.concat(own, mine).filter(e => {
-    if (hidden.has(group(e)) || !matches(e, d)) return false;
+    if (hidden.has(group(e)) || !visible(e) || !matches(e, d)) return false;
     const k = e.ten + '|' + group(e);
     return !seen.has(k) && seen.add(k);
   }).map(e => ({ ...e, label: e.ten + since(e, d) }));
@@ -217,7 +224,7 @@ $('view').addEventListener('touchend', e => {
 }, { passive: true });
 document.addEventListener('keydown', e => {
   const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (n && !e.altKey && !e.metaKey && !e.ctrlKey && !document.querySelector('dialog[open]')) move(n);
+  if (n && !e.altKey && !e.metaKey && !e.ctrlKey && !e.target.matches('input,select') && !document.querySelector('dialog[open]') && $('login').hidden) move(n);
 });
 // mở lại app vào ngày hôm sau thì chuyển sang ngày mới
 let seen = now();
@@ -294,7 +301,7 @@ $('file').onchange = async e => {
 $('clear').onclick = () => { own = []; store.set('ownCsv', null); showOwn(); render(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-(async () => {
+const baseReady = (async () => {
   try { const t = store.get('ownCsv'); if (t) own = parseCSV(t); } catch {}
   try { mine = JSON.parse(store.get('myEvents')) || []; } catch {}
   showOwn(); showMine(); render();
@@ -302,9 +309,48 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     const r = await fetch(CSV_URL, { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
     base = parseCSV(await r.text());
+    baseOk = true;
     $('status').textContent = `Đã đọc ${base.length} dòng từ ${CSV_URL}.`;
   } catch {
     $('status').textContent = `Chưa đọc được ${CSV_URL}. Kiểm tra file đã nằm cùng thư mục với index.html.`;
   }
   render();
 })();
+
+/* ---------- Đăng nhập theo nhóm ---------- */
+let baseOk = false;
+const GKEY = 'lichGroup'; // 'none' hoặc mã nhóm đã chọn
+function showGroup() { $('groupStatus').textContent = myCode ? `Đang dùng nhóm ${myCode}.` : 'Không dùng mã: chỉ thấy thông tin chung.'; }
+function showLogin(msg = '') {
+  $('loginMsg').textContent = msg;
+  $('cancelLogin').hidden = !store.get(GKEY);
+  $('login').hidden = false;
+}
+function choose(v) {
+  myCode = v === 'none' ? '' : v;
+  store.set(GKEY, v);
+  $('login').hidden = true; $('code').value = '';
+  showGroup(); render();
+}
+async function tryCode(raw) {
+  const code = norm(raw);
+  if (!code) return showLogin('Hãy nhập mã nhóm.');
+  $('loginMsg').textContent = 'Đang kiểm tra…';
+  await baseReady;
+  if (!baseOk) return showLogin('Chưa tải được dữ liệu để kiểm tra mã. Kiểm tra kết nối mạng rồi thử lại.');
+  if (!base.some(e => codesOf(e).includes(code))) return showLogin('Mã không đúng. Hãy kiểm tra lại với người gửi mã.');
+  choose(code);
+}
+$('loginForm').onsubmit = e => { e.preventDefault(); tryCode($('code').value); };
+$('noCode').onclick = () => choose('none');
+$('cancelLogin').onclick = () => { $('login').hidden = true; };
+$('changeGroup').onclick = () => { $('settings').close(); $('code').value = ''; showLogin(); };
+{
+  const saved = store.get(GKEY), link = new URLSearchParams(location.search).get('ma');
+  if (link) { // link do quản trị viên gửi: ...?ma=01-457
+    history.replaceState(null, '', location.pathname);
+    $('code').value = norm(link); showLogin('Đang kiểm tra mã…'); tryCode(link);
+  } else if (saved) myCode = saved === 'none' ? '' : saved;
+  else showLogin();
+  showGroup();
+}

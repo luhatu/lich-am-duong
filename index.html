@@ -116,6 +116,12 @@ form .check input{width:20px;height:20px}
 form button{grid-column:1/-1}
 .mine{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0}
 .mine small{display:block}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.login-box{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+.login-box h1{font-size:22px;margin:0 0 6px}
+#loginForm{grid-template-columns:1fr;margin-top:12px}
+#loginForm input{text-align:center;letter-spacing:.05em}
+.or{margin:4px 0}
 </style>
 </head>
 <body>
@@ -152,6 +158,9 @@ form button{grid-column:1/-1}
  <p class="mut" id="formStatus" role="status"></p>
  <div id="mineList"></div>
  <button class="full" id="export" hidden>Xuất CSV để sao lưu</button>
+ <h3>Nhóm người dùng</h3>
+ <p class="mut" id="groupStatus"></p>
+ <button class="full" id="changeGroup">Đổi nhóm</button>
  <h3>File CSV riêng</h3>
  <button class="full" id="pick">Nạp CSV riêng (giỗ, sinh nhật…)</button>
  <button class="full" id="clear" hidden>Xóa CSV riêng</button>
@@ -159,6 +168,21 @@ form button{grid-column:1/-1}
  <p class="mut" id="ownStatus" role="status"></p>
  <p class="mut" id="status" role="status"></p>
 </dialog>
+<div id="login" hidden role="dialog" aria-modal="true" aria-label="Chọn nhóm">
+ <div class="login-box">
+  <h1>Lịch Âm Dương</h1>
+  <p class="mut">Nhập mã nhóm do quản trị viên gửi để xem lịch của nhóm bạn.</p>
+  <form id="loginForm" novalidate>
+   <input id="code" placeholder="Mã nhóm, ví dụ 01-457" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Mã nhóm">
+   <button class="primary">Đăng nhập</button>
+  </form>
+  <p class="mut" id="loginMsg" role="alert"></p>
+  <p class="mut or">hoặc</p>
+  <button class="full" id="noCode" type="button">Dùng không mã</button>
+  <button class="full" id="cancelLogin" type="button" hidden>Hủy</button>
+  <p class="mut">Chỉ hỏi một lần. Có thể đổi trong ⚙ → Nhóm người dùng.</p>
+ </div>
+</div>
 <script src="lunar.js"></script>
 <script src="app.js"></script>
 </body>

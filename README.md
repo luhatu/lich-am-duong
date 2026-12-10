@@ -32,6 +32,16 @@ Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm
 | Khung xanh lá | Ngày đang chọn |
 | Chấm xám | Sự kiện (nhóm `khac`) |
 
+## Nhóm người dùng (cột ma_nhom)
+Thêm cột `ma_nhom` vào `events.csv` (vị trí nào cũng được, nên để đầu file):
+- Để trống: mọi người đều thấy (ngày lễ, sự kiện chung).
+- Ghi mã, ví dụ `01-457`: chỉ người nhập mã này thấy. Nhiều nhóm dùng chung một dòng: `01-457|02-845`.
+- Lần đầu vào app, người dùng nhập mã rồi bấm **Đăng nhập**, hoặc bấm **Dùng không mã**. Lựa chọn được nhớ trên máy đó; đổi trong ⚙ → Nhóm người dùng.
+- Có thể gửi link sẵn mã: `https://<tài-khoản>.github.io/<tên-repo>/?ma=01-457`.
+- Mã không phân biệt hoa thường. Mã chỉ hợp lệ khi có ít nhất một dòng trong CSV dùng mã đó.
+- Lưu ý: đây chỉ là bộ lọc hiển thị để lịch gọn mắt, **không phải bảo mật**. Ai mở trực tiếp `events.csv` vẫn đọc được mọi dòng, nên đừng đưa thông tin riêng tư vào.
+- iPhone: app thêm vào màn hình chính lưu dữ liệu riêng với Safari, nên nhập mã ngay trong app đã cài (hoặc mở link `?ma=` từ app đó).
+
 ## Cấu trúc events.csv
 `lich,ngay,thang,nam,lap,tu_nam,den_nam,ten,nhom,ghi_chu`
 
