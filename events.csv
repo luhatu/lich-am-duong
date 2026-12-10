@@ -1,13 +1,19 @@
 ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 
-405,duong,13,2,,1996,,Bảo vệ LV1,ky_niem,0,
-405,duong,13,10,,1999,,Bảo vệ LV1,ky_niem,0,
-405,duong,30,10,,2005,,Đám cưới,ky_niem,0,
+405,duong,13,02,,1996,,Bảo vệ LV ĐH- Tùng,ky_niem,0,
+405,duong,13,10,,1999,,Bảo vệ LV TS- Tùng,ky_niem,0,
+405,duong,24,06,,2004,,Bảo vệ LV- Hà,ky_niem,0,
+405,duong,10,08,,2004,,Hà từ Ukraine về VN,ky_niem,0,
+405,duong,08,12,,2004,,Tùng từ Ukraine về VN,ky_niem,0,
+405,duong,30,10,,2005,,Đám cưới Tùng-Hà,ky_niem,0,
+405,duong,16,09,,2019,,Đi làm SE lần 2- Tùng,ky_niem,0,
+
+416,duong,26,04,,2003,,Đám cưới Triều-Trinh,ky_niem,0,
 
 416,duong,09,05,,1941,,sn bác Tám trai,sinh_nhat,0,
 416,duong,28,06,,1939,,sn ba,sinh_nhat,0,
 416,duong,05,09,,1948,,sn má,sinh_nhat,0,
-416,duong,16,09,,1970,,sn chị Hai,sinh_nhat,0,
+416,duong,16,09,,1970,,sn Phương,sinh_nhat,0,
 416,duong,17,11,,2001,,sn Bo,sinh_nhat,0,
 416,duong,01,10,,2004,,sn My,sinh_nhat,0,
 ,duong,04,08,,1971,,sn Tùng,sinh_nhat,0,
@@ -38,6 +44,10 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 416,am,20,12,,2024,,Giỗ cậu Tư,gio,0,
 416,am,15,03,,1960,,Giỗ cậu Năm,gio,0,
 416,am,17,06,,1969,,Giỗ dì Sáu,gio,0,
+
+153,duong,13,11,,2013,,Bảo vệ LV ThS- Nga,ky_niem,0,
+153,duong,04,11,,2014,,Bảo vệ LV ThS- Chánh,ky_niem,0,
+153,duong,09,11,,2008,,Đám cưới Chánh-Nga,ky_niem,0,
 
 153,duong,02,09,,1950,,sn ông Ngoại,sinh_nhat,0,
 153,duong,20,11,,1952,,sn bà Ngoại,sinh_nhat,0,
