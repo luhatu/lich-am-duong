@@ -26,8 +26,10 @@ let sel = now(), view = store.get('view') || 'month', base = [], own = [], mine 
 // ma_nhom trống: ai cũng thấy; có mã (nhiều mã ngăn bằng |): chỉ nhóm đó thấy
 const norm = s => String(s || '').toUpperCase().replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, '');
 const codesOf = e => e._c || (e._c = (e.ma_nhom || '').split('|').map(norm).filter(Boolean));
-let myCode = ''; // '' = không dùng mã
-const visible = e => { const c = codesOf(e); return !c.length || c.includes(myCode); };
+let myCodes = []; // [] = không dùng mã; có thể thuộc nhiều nhóm
+const visible = e => { const c = codesOf(e); return !c.length || c.some(x => myCodes.includes(x)); };
+// người dùng có thể gõ một hoặc nhiều mã, ngăn bằng | , hoặc ;
+const parseCodes = raw => [...new Set(String(raw || '').split(/[|,;]/).map(norm).filter(Boolean))];
 
 /* ---------- CSV ---------- */
 function parseCSV(text) {
@@ -320,26 +322,27 @@ const baseReady = (async () => {
 /* ---------- Đăng nhập theo nhóm ---------- */
 let baseOk = false;
 const GKEY = 'lichGroup'; // 'none' hoặc mã nhóm đã chọn
-function showGroup() { $('groupStatus').textContent = myCode ? `Đang dùng nhóm ${myCode}.` : 'Không dùng mã: chỉ thấy thông tin chung.'; }
+function showGroup() { $('groupStatus').textContent = myCodes.length ? `Đang dùng nhóm ${myCodes.join(', ')}.` : 'Không dùng mã: chỉ thấy thông tin chung.'; }
 function showLogin(msg = '') {
   $('loginMsg').textContent = msg;
   $('cancelLogin').hidden = !store.get(GKEY);
   $('login').hidden = false;
 }
 function choose(v) {
-  myCode = v === 'none' ? '' : v;
+  myCodes = v === 'none' ? [] : parseCodes(v);
   store.set(GKEY, v);
   $('login').hidden = true; $('code').value = '';
   showGroup(); render();
 }
 async function tryCode(raw) {
-  const code = norm(raw);
-  if (!code) return showLogin('Hãy nhập mã nhóm.');
+  const codes = parseCodes(raw);
+  if (!codes.length) return showLogin('Hãy nhập mã nhóm.');
   $('loginMsg').textContent = 'Đang kiểm tra…';
   await baseReady;
   if (!baseOk) return showLogin('Chưa tải được dữ liệu để kiểm tra mã. Kiểm tra kết nối mạng rồi thử lại.');
-  if (!base.some(e => codesOf(e).includes(code))) return showLogin('Mã không đúng. Hãy kiểm tra lại với người gửi mã.');
-  choose(code);
+  const bad = codes.filter(c => !base.some(e => codesOf(e).includes(c)));
+  if (bad.length) return showLogin(`Mã không đúng: ${bad.join(', ')}. Hãy kiểm tra lại với người gửi mã.`);
+  choose(codes.join('|'));
 }
 $('loginForm').onsubmit = e => { e.preventDefault(); tryCode($('code').value); };
 $('noCode').onclick = () => choose('none');
@@ -349,8 +352,8 @@ $('changeGroup').onclick = () => { $('settings').close(); $('code').value = ''; 
   const saved = store.get(GKEY), link = new URLSearchParams(location.search).get('ma');
   if (link) { // link do quản trị viên gửi: ...?ma=01-457
     history.replaceState(null, '', location.pathname);
-    $('code').value = norm(link); showLogin('Đang kiểm tra mã…'); tryCode(link);
-  } else if (saved) myCode = saved === 'none' ? '' : saved;
+    $('code').value = parseCodes(link).join('|'); showLogin('Đang kiểm tra mã…'); tryCode(link);
+  } else if (saved) myCodes = saved === 'none' ? [] : parseCodes(saved);
   else showLogin();
   showGroup();
 }
