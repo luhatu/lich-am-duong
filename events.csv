@@ -1,35 +1,42 @@
 lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 duong,1,1,,,,Tết Dương lịch,le,1,
-duong,9,1,,,,Ngày Học sinh - Sinh viên,truong_hoc,0,
-duong,3,2,,,,Thành lập Đảng CSVN,ky_niem,0,
-duong,14,2,,,,Valentine,ky_niem,0,
-duong,27,2,,,,Thầy thuốc Việt Nam,ky_niem,0,
-duong,8,3,,,,Quốc tế Phụ nữ,ky_niem,0,
-duong,26,3,,,,Thành lập Đoàn TNCS,truong_hoc,0,
+duong,9,1,,,,Ngày Học sinh - Sinh viên,truyen_thong,0,
+duong,3,2,,,,Thành lập Đảng CSVN,truyen_thong,0,
+duong,14,2,,,,Valentine,truyen_thong,0,
+duong,27,2,,,,Thầy thuốc Việt Nam,truyen_thong,0,
+duong,8,3,,,,Quốc tế Phụ nữ,truyen_thong,0,
+duong,26,3,,,,Thành lập Đoàn TNCS,truyen_thong,0,
 duong,30,4,,,,Giải phóng miền Nam,le,1,
 duong,1,5,,,,Quốc tế Lao động,le,1,
 duong,3,5,2027,,,Nghỉ bù 1/5,le,1,Lịch nghỉ 2027
-duong,19,5,,,,Sinh nhật Bác Hồ,ky_niem,0,
-duong,CN2,5,,,,Ngày của Mẹ,ky_niem,0,Chủ nhật thứ 2 của tháng 5
-duong,1,6,,,,Quốc tế Thiếu nhi,truong_hoc,0,
-duong,CN3,6,,,,Ngày của Cha,ky_niem,0,Chủ nhật thứ 3 của tháng 6
-duong,28,6,,,,Gia đình Việt Nam,ky_niem,0,
-duong,27,7,,,2026,Thương binh - Liệt sĩ,ky_niem,0,
+duong,19,5,,,,Sinh nhật Bác Hồ,truyen_thong,0,
+duong,CN2,5,,,,Ngày của Mẹ,truyen_thong,0,Chủ nhật thứ 2 của tháng 5
+duong,1,6,,,,Quốc tế Thiếu nhi,truyen_thong,0,
+duong,CN3,6,,,,Ngày của Cha,truyen_thong,0,Chủ nhật thứ 3 của tháng 6
+duong,28,6,,,,Gia đình Việt Nam,truyen_thong,0,
+duong,27,7,,,2026,Thương binh - Liệt sĩ,truyen_thong,0,
 duong,27,7,,2027,,Thương binh - Liệt sĩ (nghỉ lễ),le,1,Nghỉ hưởng lương từ 2027
 duong,2,9,,,,Quốc khánh,le,1,
 duong,3,9,2027,,,Nghỉ Quốc khánh,le,1,Lịch nghỉ 2027
-duong,5,9,,,,Khai giảng,truong_hoc,0,
-duong,10,10,,,,Giải phóng Thủ đô,ky_niem,0,
-duong,20,10,,,,Phụ nữ Việt Nam,ky_niem,0,
-duong,20,11,,,,Nhà giáo Việt Nam,truong_hoc,0,
+duong,5,9,,,,Khai giảng,truyen_thong,0,
+duong,10,10,,,,Giải phóng Thủ đô,truyen_thong,0,
+duong,20,10,,,,Phụ nữ Việt Nam,truyen_thong,0,
+duong,20,11,,,,Nhà giáo Việt Nam,truyen_thong,0,
 duong,24,11,,2026,,Ngày Văn hóa Việt Nam,le,1,
-duong,22,12,,,,Thành lập Quân đội nhân dân,ky_niem,0,
-duong,24,12,,,,Giáng sinh (Noel),ky_niem,0,
+duong,22,12,,,,Thành lập Quân đội nhân dân,truyen_thong,0,
+duong,24,12,,,,Giáng sinh (Noel),le,0,
 duong,4,2,2027,,,Nghỉ Tết Đinh Mùi,le,1,Lịch nghỉ công chức 2027
 duong,5,2,2027,,,Nghỉ Tết Đinh Mùi,le,1,
 duong,8,2,2027,,,Nghỉ Tết Đinh Mùi,le,1,
 duong,9,2,2027,,,Nghỉ Tết Đinh Mùi,le,1,
 duong,10,2,2027,,,Nghỉ Tết Đinh Mùi,le,1,
+
+duong,13,2,,1996,,Bảo vệ LV1,ky_niem,0,
+duong,13,10,,1999,,Bảo vệ LV1,ky_niem,0,
+duong,30,10,,2005,,Đám cưới,ky_niem,0,
+am,20,12,,2024,,Giỗ cậu Tư,gio,0,
+am,23,8,,2021,,Giỗ Triều,gio,0,
+
 am,1,1,,,,Mùng 1 Tết Nguyên đán,truyen_thong,1,
 am,2,1,,,,Mùng 2 Tết,truyen_thong,1,
 am,3,1,,,,Mùng 3 Tết,truyen_thong,1,
