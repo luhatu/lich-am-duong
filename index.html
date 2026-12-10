@@ -11,8 +11,8 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:light dark;--bg:#f6f3ee;--card:#fff;--ink:#222019;--mut:#6f695e;--line:#e6e0d5;--acc:#137a4b;--on:#fff;--sun:#c02a20;--lun:#d9e9fa;--lunk:#12508a;--g-le:#fdebb0;--g-gio:#dcdad4;--g-sinh_nhat:#d3efd9;--g-ky_niem:#fadce6}
-@media (prefers-color-scheme:dark){:root{--bg:#141310;--card:#201f1b;--ink:#eeeae0;--mut:#a49e91;--line:#36332c;--acc:#6fd6a0;--on:#052b19;--sun:#ff8a7e;--lun:#163550;--lunk:#9fd0ff;--g-le:#4d3c0c;--g-gio:#3d3c37;--g-sinh_nhat:#1d4128;--g-ky_niem:#4a2332}}
+:root{color-scheme:light dark;--bg:#f6f3ee;--card:#fff;--ink:#222019;--mut:#6f695e;--line:#e6e0d5;--acc:#137a4b;--on:#fff;--sun:#c02a20;--lun:#d9e9fa;--lunk:#12508a;--g-le:#fdebb0;--g-gio:#c2bfb6;--g-sinh_nhat:#9fe0ae;--g-ky_niem:#fadce6}
+@media (prefers-color-scheme:dark){:root{--bg:#141310;--card:#201f1b;--ink:#eeeae0;--mut:#a49e91;--line:#36332c;--acc:#6fd6a0;--on:#052b19;--sun:#ff8a7e;--lun:#163550;--lunk:#9fd0ff;--g-le:#4d3c0c;--g-gio:#58564e;--g-sinh_nhat:#1f6b3a;--g-ky_niem:#4a2332}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
@@ -44,7 +44,7 @@ nav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);colo
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
 h2{font-size:15px;margin:0 0 6px}
 .mut,small{color:var(--mut);font-size:13px}
-.ev{display:block;font-size:13px;line-height:1.35;margin-top:5px;border-radius:6px;padding:4px 8px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink)}
+.ev{display:block;font-size:15px;line-height:1.35;margin-top:5px;border-radius:6px;padding:4px 8px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink)}
 .row{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:6px;align-items:center}
 .date{display:flex;flex-direction:column;align-items:center;width:56px;flex:none}
 .body{flex:1;min-width:0}
@@ -87,7 +87,7 @@ body:not([data-view=month]) main{flex:1;min-height:0;display:flex;flex-direction
 .date small{font-size:12px}.date .s{font-size:20px;line-height:26px;min-width:26px}.date .l{grid-column:1/-1}
 .row .body{display:flex;flex-direction:column;gap:2px}
 .row .body .l{line-height:13px}
-.row .ev{margin:0;padding:0 6px;font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ev{margin:0;padding:0 6px;font-size:14px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .day{flex:1 0 auto;display:flex;flex-direction:column}
 .day section{padding:8px 10px}
 .day .bot{flex:1;display:flex;flex-direction:column;justify-content:center}
