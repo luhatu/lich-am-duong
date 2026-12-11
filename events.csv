@@ -31,7 +31,7 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 416,duong,23,11,,2006,,sn Ngân,sinh_nhat,0,
 416,duong,15,08,,1934,,sn cậu Tư,sinh_nhat,0,
 
-416,am,23,01,,1941,,Giỗ ông cố NVMai,gio,0,
+416,am,23,01,,1941,,Giỗ ông cố (NVMai),gio,0,
 416,am,10,01,,2026,,Giỗ bác Tám trai,gio,0,
 416,am,06,01,,,,Giỗ cô Năm,gio,0,
 416,am,29,03,,2023,,Giỗ bác Tám gái,gio,0,
@@ -70,7 +70,7 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 153,duong,05,12,,,,sn con gái Hương (nhà o Vỹ),sinh_nhat,0,
 
 
-153,am,18,06,,2026,,Giỗ bà Cố,gio,0,
+153,am,18,06,,2026,,Giỗ bà Cố (HTDự),gio,0,
 
 ,duong,1,1,,,,Tết Dương lịch,le,1,
 ,duong,9,1,,,,Ngày Học sinh - Sinh viên,truyen_thong,0,
