@@ -1,7 +1,8 @@
 const CSV_URL = 'events.csv';
 const MIN_Y = 1900, MAX_Y = 2100;
 const GROUPS = { le: ['Nghỉ lễ'], gio: ['Ngày giỗ'], sinh_nhat: ['Sinh nhật'], ky_niem: ['Kỷ niệm'], khac: ['Sự kiện'] };
-const PRIORITY = ['le', 'gio', 'sinh_nhat', 'ky_niem']; // nhóm nào có nền thì ô lấy màu của nhóm đứng đầu
+// thứ tự ưu tiên màu khi nhiều sự kiện cùng ngày: sinh nhật, kỷ niệm, giỗ, nghỉ lễ, rồi Mùng 1/Rằm
+const PRIORITY = ['sinh_nhat', 'ky_niem', 'gio', 'le'];
 const DOW = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
@@ -127,16 +128,22 @@ function syncWheels() {
 const fmt = d => `${d.getDate()}/${d.getMonth() + 1}`;
 const lunarText = L => `${L.day}/${L.month}${L.leap ? ' nhuận' : ''}`;
 const isLunarMark = L => L.day === 1 || L.day === 15;
-const mark = (d, L, ev) => [d.getDay() === 0 && 'sun', topGroup(ev) && 'g g-' + topGroup(ev), isLunarMark(L) && 'lun', same(d, now()) && 'today', same(d, sel) && 'sel'].filter(Boolean).join(' ');
+const mark = (d, L, ev) => [d.getDay() === 0 && 'sun', same(d, now()) && 'today', same(d, sel) && 'sel'].filter(Boolean).join(' ');
+// một màu (tuần, ngày, danh sách): màu ưu tiên cao nhất; không có nhóm nào thì xanh dương nếu là Mùng 1/Rằm
+const oneFill = (ev, L) => { const tg = topGroup(ev); return tg ? 'g g-' + tg : isLunarMark(L) ? 'lun' : ''; };
+// view Tháng: tối đa 2 màu (nửa trên, nửa dưới) theo thứ tự ưu tiên
+const fills = (ev, L) => [...PRIORITY.filter(k => ev.some(e => group(e) === k)).map(k => `var(--g-${k})`), isLunarMark(L) ? 'var(--lun)' : null].filter(Boolean).slice(0, 2);
 function monthCell(d) {
   const L = lunar(d), ev = eventsOn(d), out = d.getMonth() !== sel.getMonth() ? ' out' : '';
   const label = L.day === 1 || d.getDate() === 1 ? `${L.day}/${L.month}${L.leap ? 'n' : ''}` : L.day;
   const dots = ev.some(e => group(e) === 'khac') ? '<i></i>' : ''; // các nhóm khác đã có nền màu
-  return `<button class="cell ${mark(d, L, ev)}${out}" data-t="${d.getTime()}" aria-label="${fmt(d)}, âm ${lunarText(L)}${ev.length ? ', ' + esc(ev.map(e => e.label).join(', ')) : ''}"><span class="s">${d.getDate()}</span><span class="l">${label}</span><span class="dots">${dots}</span></button>`;
+  const f = fills(ev, L), cls = (f.length ? ` f${f.length}` : '') + (f.includes('var(--lun)') ? ' lun' : '');
+  const style = f.length ? ` style="--c1:${f[0]};--c2:${f[1] || f[0]}"` : '';
+  return `<button class="cell ${mark(d, L, ev)}${cls}${out}"${style} data-t="${d.getTime()}" aria-label="${fmt(d)}, âm ${lunarText(L)}${ev.length ? ', ' + esc(ev.map(e => e.label).join(', ')) : ''}"><span class="s">${d.getDate()}</span><span class="l">${label}</span><span class="dots">${dots}</span></button>`;
 }
 function weekRow(d) {
   const L = lunar(d), ev = eventsOn(d), shown = ev.slice(0, 2), more = ev.length - shown.length;
-  return `<button class="row ${mark(d, L, ev)}" data-t="${d.getTime()}"><span class="date"><small>${d.getDay() ? 'T' + (d.getDay() + 1) : 'CN'}</small><span class="s">${d.getDate()}</span><span class="l">âm ${L.day}/${L.month}${L.leap ? 'n' : ''}</span></span><span class="body"><span class="l">${Lunar.dayName(L.jd)}${L.day === 15 ? ' · Rằm' : L.day === 1 ? ' · Mùng 1' : ''}${more ? ` · +${more} sự kiện` : ''}</span>${shown.map(chip).join('')}</span></button>`;
+  return `<button class="row ${mark(d, L, ev)} ${oneFill(ev, L)}" data-t="${d.getTime()}"><span class="date"><small>${d.getDay() ? 'T' + (d.getDay() + 1) : 'CN'}</small><span class="s">${d.getDate()}</span><span class="l">âm ${L.day}/${L.month}${L.leap ? 'n' : ''}</span></span><span class="body"><span class="l">${Lunar.dayName(L.jd)}${L.day === 15 ? ' · Rằm' : L.day === 1 ? ' · Mùng 1' : ''}${more ? ` · +${more} sự kiện` : ''}</span>${shown.map(chip).join('')}</span></button>`;
 }
 const head = () => [1, 2, 3, 4, 5, 6, 0].map(i => `<div class="dow${i ? '' : ' sun'}">${i ? 'T' + (i + 1) : 'CN'}</div>`).join('');
 function info(d) {

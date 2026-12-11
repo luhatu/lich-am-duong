@@ -27,7 +27,7 @@ Bấm ⚙ → *Thêm sự kiện*. Sự kiện chỉ lưu trên máy đó; bấm
 | Số đỏ | Chủ nhật |
 | Nền màu theo nhóm | Vàng: nghỉ lễ · xám: giỗ · xanh lá nhạt: sinh nhật · hồng nhạt: kỷ niệm |
 | Nền xanh dương | Mùng 1, Rằm |
-| Nửa màu nhóm, nửa xanh dương | Sự kiện trùng Mùng 1 hoặc Rằm |
+| Nửa trên, nửa dưới (view Tháng) | Ngày có từ 2 màu trở lên: hai màu ưu tiên cao nhất |
 | Vòng tròn xanh lá | Hôm nay |
 | Khung xanh lá | Ngày đang chọn |
 | Chấm xám | Sự kiện (nhóm `khac`) |
@@ -77,4 +77,4 @@ Trang GitHub Pages thường công khai. Đừng đưa giỗ, sinh nhật ngư�
 - Âm lịch theo thuật toán của Hồ Ngọc Đức.
 
 
-Nhóm cũ `truyen_thong`, `truong_hoc` tự tính là `khac`. Dòng cũ có `nghi=1` tự tính là `le`. Một ngày có nhiều nhóm thì ô lấy màu theo thứ tự: nghỉ lễ, giỗ, sinh nhật, kỷ niệm.
+Nhóm cũ `truyen_thong`, `truong_hoc` tự tính là `khac`. Dòng cũ có `nghi=1` tự tính là `le`. Một ngày có nhiều sự kiện thì màu theo thứ tự ưu tiên: sinh nhật, kỷ niệm, giỗ, nghỉ lễ, Mùng 1/Rằm. View Tháng tô tối đa 2 màu (nửa trên là ưu tiên 1, nửa dưới là ưu tiên 2); các view khác chỉ tô một màu ưu tiên cao nhất.
