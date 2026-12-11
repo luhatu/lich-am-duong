@@ -150,7 +150,7 @@ function info(d) {
   const L = lunar(d);
   return `<div>Ngày <b>${Lunar.dayName(L.jd)}</b> · tháng ${Lunar.monthName(L.month, L.year)}${L.leap ? ' (nhuận)' : ''} · năm ${Lunar.yearName(L.year)}</div><div class="mut">Tiết khí: ${Lunar.term(L.jd)}${Lunar.termStarts(L.jd) ? ' (bắt đầu hôm nay)' : ''}</div>`;
 }
-const LEGEND = `<div class="legend"><span><i style="background:var(--acc);border-radius:9px"></i>Hôm nay</span><span><i style="background:var(--lun)"></i>Mùng 1, Rằm</span>${PRIORITY.map(k => `<span><i style="background:var(--g-${k})"></i>${GROUPS[k][0]}</span>`).join('')}<span><i style="background:var(--mut);width:6px;height:6px;border-radius:9px"></i>${GROUPS.khac[0]}</span></div>`;
+const LEGEND = `<div class="legend"><span><i style="background:var(--acc);border-radius:9px"></i>Hôm nay</span><span><i style="background:var(--lun)"></i>Mùng 1, Rằm</span>${PRIORITY.map(k => `<span><i style="background:var(--g-${k})"></i>${GROUPS[k][0]}</span>`).join('')}<span style="color:var(--blue)"><i style="background:var(--blue);width:10px;height:10px;border-radius:10px"></i>${GROUPS.khac[0]}</span></div>`;
 const daysFromToday = d => {
   const n = Math.round((d - now()) / 864e5);
   return n > 0 ? `còn ${n} ngày` : n < 0 ? `đã qua ${-n} ngày` : 'hôm nay';
@@ -159,11 +159,11 @@ const daysFromToday = d => {
 function upcoming() {
   const up = [], from = mk(sel.getFullYear(), sel.getMonth(), 1), to = mk(sel.getFullYear(), sel.getMonth() + 2, 0);
   for (let d = from; d <= to; d = add(d, 1)) {
-    const l = lunar(d), ev = eventsOn(d), names = ev.map(e => e.label), tg = topGroup(ev), lm = isLunarMark(l);
-    if (l.day === 1) names.unshift(`Mùng 1 tháng ${l.month}`);
-    if (l.day === 15) names.unshift(`Rằm tháng ${l.month}`);
+    const l = lunar(d), ev = eventsOn(d), names = ev.map(e => `<span class="${group(e) === 'khac' ? 'kh' : ''}">${esc(e.label)}</span>`), tg = topGroup(ev), lm = isLunarMark(l);
+    if (l.day === 1) names.unshift(`<span>Mùng 1 tháng ${l.month}</span>`);
+    if (l.day === 15) names.unshift(`<span>Rằm tháng ${l.month}</span>`);
     const cls = [tg && 'g g-' + tg, !tg && lm && 'lun', tg && lm && 'lm'].filter(Boolean).join(' ');
-    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${esc(names.join(' · '))}<small> · ${daysFromToday(d)} · âm ${lunarText(l)}</small></span></button>`);
+    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${names.join(' · ')}<small> · ${daysFromToday(d)} · âm ${lunarText(l)}</small></span></button>`);
   }
   return `<section class="card"><h2>Trong tháng và sắp tới</h2>${up.join('')}</section>`;
 }
