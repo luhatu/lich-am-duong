@@ -33,6 +33,7 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 
 416,am,23,01,,1941,,Giỗ ông cố NVMai,gio,0,
 416,am,10,01,,2026,,Giỗ bác Tám trai,gio,0,
+416,am,06,01,,,,Giỗ cô Năm,gio,0,
 416,am,29,03,,2023,,Giỗ bác Tám gái,gio,0,
 416,am,23,09,,1980,,Giỗ ông Nội,gio,0,
 416,am,14,04,,1967,,Giỗ bà Nội,gio,0,
@@ -54,10 +55,20 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 153,duong,20,01,,1979,,sn bác Đông,sinh_nhat,0,
 153,duong,15,08,,2010,,sn Bo,sinh_nhat,0,
 153,duong,08,06,,2012,,sn Bun,sinh_nhat,0,
-153,duong,28,07,,1982,,sn dì Nga,sinh_nhat,0,
-153,duong,03,10,,1982,,sn chú Chánh,sinh_nhat,0,
+153,duong,28,07,,1982,,sn Nga,sinh_nhat,0,
+153,duong,03,10,,1982,,sn Chánh,sinh_nhat,0,
 153,duong,14,11,,2009,,sn Hà Anh,sinh_nhat,0,
 153,duong,17,03,,2014,,sn Dũng,sinh_nhat,0,
+153,duong,07,07,,,,sn Trình (nhà Hiền),sinh_nhat,0,
+153,duong,13,04,,,,sn Hương (nhà o Vỹ),sinh_nhat,0,
+153,duong,01,07,,,,sn Long (nhà Thủy),sinh_nhat,0,
+153,duong,17,03,,,,sn Hằng (nhà o Đại),sinh_nhat,0,
+153,duong,27,07,,,,sn Thủy (nhà Long),sinh_nhat,0,
+153,duong,08,05,,,,sn Thúy (nhà o Liên),sinh_nhat,0,
+153,duong,21,08,,,,sn Tý (Thắng nhà Long),sinh_nhat,0,
+153,duong,18,07,,,,sn Bí (nhà Long),sinh_nhat,0,
+153,duong,05,12,,,,sn con gái Hương (nhà o Vỹ),sinh_nhat,0,
+
 
 153,am,18,06,,2026,,Giỗ bà Cố,gio,0,
 
