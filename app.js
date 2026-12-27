@@ -155,17 +155,26 @@ const daysFromToday = d => {
   const n = Math.round((d - now()) / 864e5);
   return n > 0 ? `còn ${n} ngày` : n < 0 ? `đã qua ${-n} ngày` : 'hôm nay';
 };
-// từ ngày 1 của tháng đang xem đến hết tháng kế tiếp
+// từ ngày 1 của tháng đang xem đến hết tháng kế tiếp — tách "Trong tháng" và "Tháng sau"
 function upcoming() {
-  const up = [], from = mk(sel.getFullYear(), sel.getMonth(), 1), to = mk(sel.getFullYear(), sel.getMonth() + 2, 0);
+  const cur = [], next = [];
+  const from = mk(sel.getFullYear(), sel.getMonth(), 1);
+  const mid = mk(sel.getFullYear(), sel.getMonth() + 1, 1); // ngày 1 tháng sau
+  const to = mk(sel.getFullYear(), sel.getMonth() + 2, 0);
   for (let d = from; d <= to; d = add(d, 1)) {
     const l = lunar(d), ev = eventsOn(d), names = ev.map(e => `<span class="${group(e) === 'khac' ? 'kh' : ''}">${esc(e.label)}</span>`), tg = topGroup(ev), lm = isLunarMark(l);
     if (l.day === 1) names.unshift(`<span>Mùng 1 tháng ${l.month}</span>`);
     if (l.day === 15) names.unshift(`<span>Rằm tháng ${l.month}</span>`);
     const cls = [tg && 'g g-' + tg, !tg && lm && 'lun', tg && lm && 'lm'].filter(Boolean).join(' ');
-    if (names.length) up.push(`<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${names.join(' · ')}<small> · ${daysFromToday(d)} · âm ${lunarText(l)}</small></span></button>`);
+    if (names.length) {
+      const btn = `<button class="next ${cls}" data-t="${d.getTime()}"><b>${fmt(d)}</b><span>${names.join(' · ')}<small> · ${daysFromToday(d)} · âm ${lunarText(l)}</small></span></button>`;
+      (d < mid ? cur : next).push(btn);
+    }
   }
-  return `<section class="card"><h2>Trong tháng và sắp tới</h2>${up.join('')}</section>`;
+  let html = '';
+  if (cur.length) html += `<section class="card"><h2>Trong tháng</h2>${cur.join('')}</section>`;
+  if (next.length) html += `<section class="card"><h2>Tháng sau</h2>${next.join('')}</section>`;
+  return html;
 }
 function render() {
   const y = sel.getFullYear(), m = sel.getMonth(), L = lunar(sel), ev = eventsOn(sel);
