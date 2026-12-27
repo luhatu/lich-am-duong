@@ -42,7 +42,7 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 416,am,08,09,,1979,,Giỗ ông Ngoại,gio,0,
 416,am,10,07,,1971,,Giỗ bà Ngoại,gio,0,
 416,am,29,10,,1975,,Giỗ dì Hai,gio,0,
-416,am,20,12,,2024,,Giỗ cậu Tư,gio,0,
+416,am,20,12,,2024,,Giỗ cậu Tư,gio,0,mất lúc 6:15am nhận tin báo lúc 7:28am
 416,am,15,03,,1960,,Giỗ cậu Năm,gio,0,
 416,am,17,06,,1969,,Giỗ dì Sáu,gio,0,
 
@@ -71,6 +71,7 @@ ma_nhom,lich,ngay,thang,nam,tu_nam,den_nam,ten,nhom,nghi,ghi_chu
 
 
 153,am,18,06,,2026,,Giỗ bà Cố (HTDự),gio,0,
+153,am,19,11,,2026,,Giỗ chú Hùng (nhà o Liên),gio,0,mất lúc 10:05am
 
 ,duong,1,1,,,,Tết Dương lịch,le,1,
 ,duong,9,1,,,,Ngày Học sinh - Sinh viên,truyen_thong,0,
